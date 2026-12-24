@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "왕글씨 전기기능사 퀴즈",
+  "short_name": "왕글씨 전기기능사",
+  "description": "5060 중장년 수험생을 위한 큰 글씨 전기기능사 필기 퀴즈. 2027~2029 출제기준 반영 100문항 + 공식·KEC 암기카드 50장, 오답 자동 반복, 로그인 없이 오프라인 저장.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f8fb",
+  "theme_color": "#123c73",
+  "categories": ["education", "books"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false
+}
