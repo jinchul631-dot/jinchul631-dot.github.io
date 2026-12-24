@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.wanggeulssi.electricquiz",
+      "sha256_cert_fingerprints": [
+        "49:05:6E:4C:D2:7E:EC:B8:D4:16:33:62:D7:2A:C4:68:CB:7D:E5:8F:81:08:77:F8:0E:20:85:A5:D5:34:EC:91"
+      ]
+    }
+  }
+]
