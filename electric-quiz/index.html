@@ -24,6 +24,11 @@
     --ng-bd: #b91c1c;
     --ng-tx: #7f1d1d;
     --scale: 1;
+    --sched-btn-bg: #123c73;
+    --sched-btn-press: #0d2b52;
+    --sched-chip-tx: #123c73;
+    --dday-hot: #b91c1c;
+    --dday-going: #0f766e;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -42,6 +47,9 @@
       --ng-bg: #36171a;
       --ng-bd: #f87171;
       --ng-tx: #fecaca;
+      --sched-btn-bg: #2563eb;
+      --sched-btn-press: #1d4ed8;
+      --sched-chip-tx: #1d4ed8;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -61,19 +69,28 @@
   }
   .top {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
+    flex-direction: column;
+    gap: 8px;
     margin-bottom: 14px;
   }
+  .top-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
   .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
     font-size: calc(22px * var(--scale));
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--primary);
   }
   .badge {
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: calc(13px * var(--scale));
     color: var(--muted);
     margin-top: 2px;
@@ -81,6 +98,43 @@
   .font-bar {
     display: flex;
     gap: 6px;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .sched-btn {
+    flex: 0 0 auto;
+    margin-left: auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    padding: 5px 10px;
+    border-radius: 12px;
+    border: 2px solid var(--sched-btn-bg);
+    background: var(--sched-btn-bg);
+    color: #ffffff;
+    font-family: inherit;
+    line-height: 1.15;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .sched-btn:active { background: var(--sched-btn-press); border-color: var(--sched-btn-press); transform: scale(0.98); }
+  .sched-btn.active { box-shadow: 0 0 0 3px var(--accent); }
+  .sched-btn-t { font-size: calc(17px * var(--scale)); font-weight: 800; }
+  .sched-btn-d {
+    font-size: calc(12.5px * var(--scale));
+    font-weight: 800;
+    background: #ffffff;
+    color: var(--sched-chip-tx);
+    border-radius: 999px;
+    padding: 0 8px;
+  }
+  @media (max-width: 480px) {
+    .brand { font-size: min(calc(22px * var(--scale)), 5.3vw); }
+    .sched-btn-t { font-size: min(17px * var(--scale), 4.3vw); }
+    .sched-btn-d { font-size: min(12.5px * var(--scale), 3.3vw); }
   }
   .font-btn {
     min-height: 44px;
@@ -347,19 +401,147 @@
     line-height: 1.5;
   }
   .hide { display: none; }
+
+  /* ===== 2027 시험일정 ===== */
+  .sched-today {
+    text-align: center;
+    font-size: calc(15px * var(--scale));
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .dday-card { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .dday-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--card);
+    border: 2.5px solid var(--primary);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  .dday-item.dday-empty { border-color: var(--border); }
+  .dday-info { flex: 1 1 auto; min-width: 0; }
+  .dday-kicker { font-size: calc(13.5px * var(--scale)); font-weight: 800; color: var(--accent); }
+  .dday-title { font-size: calc(19px * var(--scale)); font-weight: 800; line-height: 1.3; margin: 2px 0; word-break: keep-all; }
+  .dday-date { font-size: calc(15.5px * var(--scale)); font-weight: 700; color: var(--muted); line-height: 1.4; word-break: keep-all; }
+  .dday-sub { font-size: calc(15px * var(--scale)); font-weight: 800; color: var(--dday-hot); margin-top: 2px; }
+  .dday-num {
+    flex: 0 0 auto;
+    background: var(--sched-btn-bg);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: calc(30px * var(--scale));
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    white-space: nowrap;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .dday-num.is-today { background: var(--dday-hot); }
+  .dday-num.is-ongoing { background: var(--dday-going); font-size: calc(21px * var(--scale)); padding: 10px; }
+  .sched-h { margin: 20px 0 10px; font-size: calc(19px * var(--scale)); font-weight: 800; color: var(--primary); }
+  .round-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px 10px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  .round-card.is-current { border-color: var(--primary); }
+  .round-card.is-past { opacity: 0.5; }
+  .round-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .round-name { font-size: calc(23px * var(--scale)); font-weight: 900; color: var(--primary); line-height: 1.2; }
+  .round-state {
+    flex: 0 0 auto;
+    font-size: calc(13.5px * var(--scale));
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .round-state.st-soon { border-color: var(--primary); color: var(--primary); background: var(--card); }
+  .round-state.st-reg { background: var(--dday-going); border-color: var(--dday-going); color: #ffffff; }
+  .round-state.st-exam { background: var(--dday-hot); border-color: var(--dday-hot); color: #ffffff; }
+  .part { border-top: 1.5px solid var(--border); padding: 8px 0 2px; margin-top: 4px; }
+  .part-title {
+    display: inline-block;
+    font-size: calc(15px * var(--scale));
+    font-weight: 800;
+    color: var(--primary);
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 1px 10px;
+    margin-bottom: 2px;
+  }
+  .sch-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .part .sch-item:last-child { border-bottom: none; }
+  .sch-l { flex: 0 0 auto; min-width: 4.4em; font-size: calc(14.5px * var(--scale)); font-weight: 800; color: var(--muted); }
+  .sch-v { flex: 1 1 11em; min-width: 0; font-size: calc(19.5px * var(--scale)); font-weight: 800; line-height: 1.35; word-break: keep-all; }
+  .nw { white-space: nowrap; }
+  .sch-item.passed .sch-v, .sch-item.passed .sch-l { opacity: 0.55; color: var(--muted); }
+  .sch-warn {
+    margin: 4px 0 2px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--ng-bg);
+    border: 1.5px solid var(--ng-bd);
+    color: var(--ng-tx);
+    font-size: calc(14.5px * var(--scale));
+    font-weight: 800;
+    word-break: keep-all;
+  }
+  .tip-title { font-size: calc(20px * var(--scale)); font-weight: 900; color: var(--primary); margin-bottom: 8px; }
+  .tip-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 10px; font-size: calc(16px * var(--scale)); line-height: 1.45; word-break: keep-all; }
+  .tip-list b { color: var(--primary); margin-right: 4px; }
+  .tip-sub { display: block; color: var(--muted); font-size: calc(14px * var(--scale)); font-weight: 600; }
+  .qnet-btn {
+    display: block;
+    margin-top: 14px;
+    padding: 14px 12px;
+    border-radius: 12px;
+    background: #0f766e;
+    color: #ffffff;
+    text-align: center;
+    text-decoration: none;
+    font-size: calc(18px * var(--scale));
+    font-weight: 800;
+  }
+  .qnet-btn:active { background: #0b5a54; transform: scale(0.99); }
+  .sched-src {
+    margin-top: 12px;
+    text-align: center;
+    font-size: calc(13px * var(--scale));
+    color: var(--muted);
+    line-height: 1.5;
+  }
 </style>
 </head>
 <body>
 
   <header class="top">
-    <div>
+    <div class="top-row top-row1">
       <div class="brand">⚡ 왕글씨 전기기능사</div>
-      <div class="badge">2027 출제기준 반영 · 자체 제작 100문제(주요항목 20개) + 공식·KEC 암기카드 50장</div>
+      <button type="button" class="sched-btn" id="sched-btn" aria-label="2027년 시험일정 보기">
+        <span class="sched-btn-t">📅 시험일정</span>
+        <span class="sched-btn-d" id="sched-btn-dday">D-DAY</span>
+      </button>
     </div>
-    <div class="font-bar" aria-label="글씨 크기">
-      <button class="font-btn" data-scale="0.9">작게</button>
-      <button class="font-btn active" data-scale="1">크게</button>
-      <button class="font-btn" data-scale="1.15">왕크게</button>
+    <div class="top-row top-row2">
+      <div class="badge">2027 출제기준 반영 · 자체 제작 100문제(주요항목 20개) + 공식·KEC 암기카드 50장</div>
+      <div class="font-bar" aria-label="글씨 크기">
+        <button class="font-btn" data-scale="0.9">작게</button>
+        <button class="font-btn active" data-scale="1">크게</button>
+        <button class="font-btn" data-scale="1.15">왕크게</button>
+      </div>
     </div>
   </header>
 
@@ -369,7 +551,7 @@
     <button class="tab-btn" data-tab="cards">공식 카드</button>
   </nav>
 
-  <section class="stats" aria-label="진행 현황">
+  <section class="stats" id="stats" aria-label="진행 현황">
     <div class="stat">
       <div class="stat-val" id="stat-solved">0 / 100</div>
       <div class="stat-lbl">푼 문제</div>
@@ -425,6 +607,26 @@
       <button class="btn sub" id="fc-prev">이전 카드</button>
       <button class="btn" id="fc-next">다음 카드</button>
     </div>
+  </main>
+
+  <main id="view-sched" class="hide">
+    <div class="sched-today" id="sched-today"></div>
+    <div class="dday-card" id="dday-card"></div>
+    <h2 class="sched-h">📅 2027년 전기기능사 시험일정</h2>
+    <div id="round-list"></div>
+    <div class="card tip-box">
+      <div class="tip-title">꼭 확인하세요!</div>
+      <ul class="tip-list">
+        <li><b>원서접수 시간</b>첫날 10:00 ~ 마지막 날 18:00 (인터넷 접수만 가능)</li>
+        <li><b>합격자 발표</b>발표일 09:00</li>
+        <li><b>제2회 필기 접수 제외일</b>3월 18일(목)은 접수할 수 없습니다</li>
+        <li><b>시스템 중단</b>2027.10.8.(금) 18:00 ~ 10.18.(월) 09:00<span class="tip-sub">큐넷 차세대 전산 시스템 전환으로 서비스 중단 (제4회 실기 접수 마감 직후)</span></li>
+        <li><b>실기시험</b>작업형 — 1~4회 모두 시행</li>
+        <li><b>시험일·시험장</b>개인별 일정은 수험표에서 최종 확인</li>
+      </ul>
+      <a class="qnet-btn" href="https://www.q-net.or.kr" target="_blank" rel="noopener">Q-Net 원서접수 바로가기 ↗</a>
+    </div>
+    <div class="sched-src">출처: 한국산업인력공단 Q-Net 공고 제2026-195호<br>2026.11.27. 시행공고 기준</div>
   </main>
 
   <footer class="foot-note">
@@ -1288,10 +1490,157 @@ function switchTab(t) {
   document.getElementById("view-quiz").classList.toggle("hide", t !== "quiz");
   document.getElementById("view-wrong").classList.toggle("hide", t !== "wrong");
   document.getElementById("view-cards").classList.toggle("hide", t !== "cards");
+  document.getElementById("view-sched").classList.toggle("hide", t !== "sched");
+  document.getElementById("stats").classList.toggle("hide", t === "sched");
+  document.getElementById("sched-btn").classList.toggle("active", t === "sched");
   if (t === "quiz") renderQuiz();
   if (t === "wrong") renderWrong();
   if (t === "cards") renderCards();
+  if (t === "sched") renderSchedule();
 }
+
+/* ===== 2027 시험일정 데이터 (큐넷 공고 제2026-195호) ===== */
+const SCHEDULE = [
+  { round: 1,
+    written:   { reg: ["2027-01-05", "2027-01-08"], exam: ["2027-01-19", "2027-01-23"], pass: ["2027-01-29"] },
+    practical: { reg: ["2027-02-02", "2027-02-05"], exam: ["2027-03-13", "2027-03-31"], pass: ["2027-04-09", "2027-04-16"] } },
+  { round: 2,
+    written:   { reg: ["2027-03-15", "2027-03-19"], exam: ["2027-04-03", "2027-04-08"], pass: ["2027-04-21"], regSkip: ["2027-03-18"] },
+    practical: { reg: ["2027-04-26", "2027-04-29"], exam: ["2027-05-29", "2027-06-13"], pass: ["2027-06-25", "2027-07-02"] } },
+  { round: 3,
+    written:   { reg: ["2027-06-07", "2027-06-10"], exam: ["2027-06-26", "2027-06-30"], pass: ["2027-07-07"] },
+    practical: { reg: ["2027-07-26", "2027-07-29"], exam: ["2027-08-28", "2027-09-17"], pass: ["2027-09-24", "2027-09-30"] } },
+  { round: 4,
+    written:   { reg: ["2027-08-23", "2027-08-26"], exam: ["2027-09-21", "2027-09-25"], pass: ["2027-09-30"] },
+    practical: { reg: ["2027-10-05", "2027-10-08"], exam: ["2027-11-27", "2027-12-15"], pass: ["2027-12-24", "2027-12-31"] } }
+];
+const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+function dateOf(s) { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function todayDate() { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function dayDiff(from, to) {
+  return Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000);
+}
+function mdOf(s) { const d = dateOf(s); return (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + WEEKDAYS[d.getDay()] + ")"; }
+function ymdOf(s) { const d = dateOf(s); return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + WEEKDAYS[d.getDay()] + ")"; }
+function schedEvents() {
+  const ev = [];
+  SCHEDULE.forEach(r => {
+    [["필기", r.written], ["실기", r.practical]].forEach(pair => {
+      const kind = pair[0], p = pair[1];
+      ev.push({ round: r.round, kind: kind, type: "reg", name: "제" + r.round + "회 " + kind + " 원서접수", start: p.reg[0], end: p.reg[1] });
+      ev.push({ round: r.round, kind: kind, type: "exam", name: "제" + r.round + "회 " + kind + "시험", start: p.exam[0], end: p.exam[1] });
+      p.pass.forEach((d, i) => ev.push({ round: r.round, kind: kind, type: "pass", name: "제" + r.round + "회 " + kind + " 합격자 발표" + (p.pass.length > 1 ? " (" + (i + 1) + "차)" : ""), start: d, end: d }));
+    });
+  });
+  return ev;
+}
+function eventDday(ev, today) {
+  const s = dateOf(ev.start), e = dateOf(ev.end), t = today.getTime();
+  if (t < s.getTime()) { const n = dayDiff(today, s); return { key: "before", num: "D-" + n, sub: "" }; }
+  if (t === s.getTime()) return { key: "today", num: "D-DAY", sub: ev.type === "reg" ? "오늘 10:00 접수 시작!" : "오늘 첫날!" };
+  const left = dayDiff(today, e);
+  const sub = ev.type === "reg" ? (left === 0 ? "오늘 18:00 마감!" : "마감까지 D-" + left) : (left === 0 ? "오늘 마지막 날" : "마지막 날까지 D-" + left);
+  return { key: "ongoing", num: "진행 중!", sub: sub };
+}
+function roundState(r, today) {
+  const t = today.getTime();
+  const last = dateOf(r.practical.pass[r.practical.pass.length - 1]).getTime();
+  if (t >= last) return "done";
+  const inRange = (a, b) => t >= dateOf(a).getTime() && t <= dateOf(b).getTime();
+  if (inRange(r.written.reg[0], r.written.reg[1]) || inRange(r.practical.reg[0], r.practical.reg[1])) return "reg";
+  if (inRange(r.written.exam[0], r.written.exam[1]) || inRange(r.practical.exam[0], r.practical.exam[1])) return "exam";
+  return "soon";
+}
+function renderDday(today) {
+  const t = today.getTime();
+  const ev = schedEvents();
+  const nextReg = ev.find(e => e.type === "reg" && dateOf(e.end).getTime() >= t);
+  const nextExam = ev.find(e => e.type === "exam" && e.kind === "필기" && dateOf(e.end).getTime() >= t);
+  function item(kicker, e, isReg) {
+    if (!e) {
+      return '<div class="dday-item dday-empty"><div class="dday-info"><div class="dday-kicker">' + kicker + '</div><div class="dday-title">2027년 일정이 모두 끝났습니다</div></div></div>';
+    }
+    const st = eventDday(e, today);
+    let dateTxt;
+    if (isReg) {
+      dateTxt = ymdOf(e.start) + ' 10:00 ~ ' + (e.start === e.end ? '18:00' : mdOf(e.end) + ' 18:00');
+    } else {
+      dateTxt = ymdOf(e.start) + (e.start !== e.end ? ' ~ ' + mdOf(e.end) : '');
+    }
+    const numCls = st.key === "today" ? " is-today" : (st.key === "ongoing" ? " is-ongoing" : "");
+    return '<div class="dday-item"><div class="dday-info"><div class="dday-kicker">' + kicker + '</div><div class="dday-title">' + e.name + '</div><div class="dday-date">' + dateTxt + '</div>' + (st.sub ? '<div class="dday-sub">' + st.sub + '</div>' : '') + '</div><div class="dday-num' + numCls + '">' + st.num + '</div></div>';
+  }
+  document.getElementById("dday-card").innerHTML = item("다음 원서접수", nextReg, true) + item("다음 필기시험", nextExam, false);
+}
+function renderRounds(today) {
+  const t = today.getTime();
+  const isPassed = (d) => dateOf(d).getTime() < t;
+  const nw = (s) => '<span class="nw">' + s + '</span>';
+  const rangeHTML = (a, b, t1, t2) => {
+    const A = nw(mdOf(a) + (t1 ? " " + t1 : ""));
+    const B = nw(mdOf(b) + (t2 ? " " + t2 : ""));
+    return a === b ? A : A + ' ~ ' + B;
+  };
+  const passHTML = (arr) => {
+    if (arr.length === 1) return nw(mdOf(arr[0]) + " 09:00");
+    return arr.map((d, i) => nw((i + 1) + "차 " + mdOf(d))).join('<span class="sep"> · </span>');
+  };
+  const row = (label, valueHTML, endDate) =>
+    '<div class="sch-item' + (isPassed(endDate) ? " passed" : "") + '"><span class="sch-l">' + label + '</span><span class="sch-v">' + valueHTML + '</span></div>';
+  const part = (kind, p, extra) =>
+    '<div class="part"><span class="part-title">' + kind + '</span>' +
+    row("원서접수", rangeHTML(p.reg[0], p.reg[1], "10:00", "18:00"), p.reg[1]) +
+    row("시험", rangeHTML(p.exam[0], p.exam[1]), p.exam[1]) +
+    row("합격 발표", passHTML(p.pass), p.pass[p.pass.length - 1]) +
+    (extra || "") + '</div>';
+  const stateLabel = { done: "완료 ✓", reg: "접수 중", exam: "시험 진행 중", soon: "예정" };
+  let curAssigned = false;
+  let html = "";
+  SCHEDULE.forEach(r => {
+    const st = roundState(r, today);
+    const isCur = st !== "done" && !curAssigned;
+    if (isCur) curAssigned = true;
+    const warn = (r.written.regSkip || []).length
+      ? '<div class="sch-warn">※ ' + r.written.regSkip.map(mdOf).join(", ") + '은 접수할 수 없습니다</div>'
+      : "";
+    html += '<section class="round-card' + (st === "done" ? " is-past" : (isCur ? " is-current" : "")) + '">' +
+      '<div class="round-head"><span class="round-name">제' + r.round + '회</span><span class="round-state st-' + st + '">' + stateLabel[st] + '</span></div>' +
+      part("필기", r.written, warn) +
+      part("실기", r.practical, "") +
+      '</section>';
+  });
+  document.getElementById("round-list").innerHTML = html;
+}
+function refreshHeaderDday() {
+  const today = todayDate();
+  const t = today.getTime();
+  const nextReg = schedEvents().find(e => e.type === "reg" && dateOf(e.end).getTime() >= t);
+  const el = document.getElementById("sched-btn-dday");
+  if (!nextReg) { el.textContent = "일정 보기"; return; }
+  const st = eventDday(nextReg, today);
+  if (st.key === "before") el.textContent = "접수 " + st.num;
+  else if (st.key === "today") el.textContent = "접수 D-DAY";
+  else el.textContent = "접수 진행 중!";
+}
+function renderSchedule() {
+  const today = todayDate();
+  document.getElementById("sched-today").textContent =
+    "오늘 " + today.getFullYear() + "년 " + (today.getMonth() + 1) + "월 " + today.getDate() + "일 (" + WEEKDAYS[today.getDay()] + ")";
+  renderDday(today);
+  renderRounds(today);
+  refreshHeaderDday();
+}
+
+document.getElementById("sched-btn").addEventListener("click", () => {
+  switchTab("sched");
+  window.scrollTo({ top: 0 });
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    refreshHeaderDday();
+    if (curTab === "sched") renderSchedule();
+  }
+});
 
 document.querySelectorAll(".font-btn").forEach(b => {
   b.addEventListener("click", () => {
@@ -1360,11 +1709,12 @@ document.getElementById("fc-next").addEventListener("click", () => {
 document.querySelectorAll(".flt-btn").forEach(x => x.classList.toggle("active", x.dataset.flt === curFlt));
 applyScale(getScale());
 updateStats();
+refreshHeaderDday();
 switchTab(curTab);
 </script>
 <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }));
   }
 </script>
 </body>
