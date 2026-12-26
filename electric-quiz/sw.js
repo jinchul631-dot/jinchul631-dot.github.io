@@ -1,7 +1,7 @@
 /* 왕글씨 전기기능사 퀴즈 — 오프라인 캐시용 서비스 워커 (PWA/PWABuilder 포장용)
    index.html + manifest.json + 아이콘을 기기에 캐시해 인터넷 없이도 앱이 열리게 합니다.
    앱 내용을 고친 뒤에는 CACHE_NAME의 v1을 v2로 올려 주세요. */
-const CACHE_NAME = "wanggeulssi-electric-quiz-v2";
+const CACHE_NAME = "wanggeulssi-electric-quiz-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -18,11 +18,17 @@ self.addEventListener("install", (event) => {
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    const oldCaches = keys.filter((k) => k !== CACHE_NAME);
+    await Promise.all(oldCaches.map((k) => caches.delete(k)));
+    await self.clients.claim();
+    // 예전 캐시가 있던 기기(업데이트)면, 이미 열려 있는 화면을 새 페이지로 한 번 새로 고칩니다.
+    if (oldCaches.length) {
+      const clients = await self.clients.matchAll({ type: "window" });
+      await Promise.all(clients.map((c) => (c.navigate ? c.navigate(c.url).catch(() => null) : null)));
+    }
+  })());
 });
 
 self.addEventListener("fetch", (event) => {
