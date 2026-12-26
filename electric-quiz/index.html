@@ -136,6 +136,9 @@
     .sched-btn-t { font-size: min(17px * var(--scale), 4.3vw); }
     .sched-btn-d { font-size: min(12.5px * var(--scale), 3.3vw); }
   }
+  @media (min-width: 620px) {
+    .top-row2 .badge { flex: 1 1 0; }
+  }
   .font-btn {
     min-height: 44px;
     min-width: 48px;
@@ -1558,7 +1561,8 @@ function renderDday(today) {
   const nextExam = ev.find(e => e.type === "exam" && e.kind === "필기" && dateOf(e.end).getTime() >= t);
   function item(kicker, e, isReg) {
     if (!e) {
-      return '<div class="dday-item dday-empty"><div class="dday-info"><div class="dday-kicker">' + kicker + '</div><div class="dday-title">2027년 일정이 모두 끝났습니다</div></div></div>';
+      const emptyTxt = isReg ? "2027년 원서접수 일정이 모두 끝났습니다" : "2027년 필기시험 일정이 모두 끝났습니다";
+      return '<div class="dday-item dday-empty"><div class="dday-info"><div class="dday-kicker">' + kicker + '</div><div class="dday-title">' + emptyTxt + '</div></div></div>';
     }
     const st = eventDday(e, today);
     let dateTxt;
