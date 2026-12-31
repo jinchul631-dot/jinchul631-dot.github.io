@@ -20,6 +20,34 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 
+def _load_wav_float32(wav_path: str):
+    """PyAV(av) 버전 충돌을 피하기 위해 표준 wave + numpy 로 float32 모노 16kHz 배열을 만든다."""
+    import wave
+    import numpy as np
+
+    with wave.open(wav_path, "rb") as w:
+        ch = w.getnchannels()
+        sw = w.getsampwidth()
+        fr = w.getframerate()
+        raw = w.readframes(w.getnframes())
+    if sw == 2:
+        arr = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    elif sw == 1:
+        arr = (np.frombuffer(raw, dtype=np.uint8).astype(np.float32) - 128.0) / 128.0
+    elif sw == 4:
+        arr = np.frombuffer(raw, dtype=np.int32).astype(np.float32) / 2147483648.0
+    else:
+        raise ValueError(f"지원하지 않는 샘플 너비: {sw}")
+    if ch > 1:
+        arr = arr.reshape(-1, ch).mean(axis=1)
+    if fr != 16000 and len(arr) > 0:
+        target_len = int(round(len(arr) * 16000.0 / fr))
+        x_old = np.linspace(0.0, 1.0, num=len(arr), endpoint=False)
+        x_new = np.linspace(0.0, 1.0, num=target_len, endpoint=False)
+        arr = np.interp(x_new, x_old, arr).astype(np.float32)
+    return arr
+
+
 def transcribe(wav_path: str, model_size: str = "base", language: str = "ko"):
     from faster_whisper import WhisperModel
 
@@ -27,9 +55,10 @@ def transcribe(wav_path: str, model_size: str = "base", language: str = "ko"):
     model = WhisperModel(model_size, device="cpu", compute_type="int8")
     load_sec = time.time() - t0
 
+    audio_arr = _load_wav_float32(wav_path)
     t1 = time.time()
     segments, info = model.transcribe(
-        wav_path,
+        audio_arr,
         language=language or None,
         vad_filter=True,
         beam_size=5,
