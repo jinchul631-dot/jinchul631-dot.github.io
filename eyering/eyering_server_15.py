@@ -2306,8 +2306,33 @@ class MciWaveAudioBackend(AudioBackend):
         try:
             self._cmd("open new Type waveaudio Alias %s" % self.ALIAS, "open")
             self._opened = True
-            self._cmd("set %s time format ms bitspersample %d channels %d samplespersec %d" % (
-                self.ALIAS, self.bits, self.channels, self.sample_rate), "set")
+            self._cmd("set %s time format ms" % self.ALIAS, "set")
+            # 일부 윈도우 드라이버는 16kHz/단일 set 명령을 거부(MCI 282)하므로
+            # 16kHz → 44.1kHz → 기본 포맷 순으로 시도한다.
+            fmt_ok = False
+            for sr in (self.sample_rate, 44100):
+                align = max(1, (self.channels * self.bits) // 8)
+                bps = sr * align
+                try:
+                    self._cmd(
+                        "set %s bitspersample %d channels %d samplespersec %d bytespersec %d alignment %d"
+                        % (self.ALIAS, self.bits, self.channels, sr, bps, align),
+                        "set",
+                    )
+                    fmt_ok = True
+                    break
+                except AudioError:
+                    continue
+            if not fmt_ok:
+                # 개별 설정도 실패하면 드라이버 기본 포맷으로 녹음한다.
+                try:
+                    self._cmd("set %s bitspersample %d" % (self.ALIAS, self.bits), "set")
+                except AudioError:
+                    pass
+                try:
+                    self._cmd("set %s channels %d" % (self.ALIAS, self.channels), "set")
+                except AudioError:
+                    pass
             self._cmd("record %s" % self.ALIAS, "record")
             self._recording = True
         except Exception:
