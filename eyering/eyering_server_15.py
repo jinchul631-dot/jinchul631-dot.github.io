@@ -2245,6 +2245,33 @@ class MciWaveAudioBackend(AudioBackend):
         self._opened = False
         self._tmp_path = None
         self._recording = False
+        self._mci_q = None
+        self._mci_thread = None
+
+    def _run_on_mci_thread(self, fn):
+        import queue
+        if self._mci_q is None:
+            q = queue.Queue()
+            def _worker():
+                while True:
+                    item = q.get()
+                    if item is None:
+                        break
+                    work_fn, res_q = item
+                    try:
+                        res_q.put((True, work_fn()))
+                    except Exception as exc:
+                        res_q.put((False, exc))
+            t = threading.Thread(target=_worker, name="EyeRingMci", daemon=True)
+            t.start()
+            self._mci_q = q
+            self._mci_thread = t
+        rq = queue.Queue(maxsize=1)
+        self._mci_q.put((fn, rq))
+        ok, val = rq.get()
+        if ok:
+            return val
+        raise val
 
     def available(self):
         if os.name != "nt" and self._send_fn is None:
@@ -2254,7 +2281,9 @@ class MciWaveAudioBackend(AudioBackend):
     def _raw_send(self, cmd):
         if self._send_fn is not None:
             return self._send_fn(cmd)
-        return _winmm_mci_send(cmd)
+        # Windows MCI alias 는 open 을 호출한 스레드에 묶이므로
+        # 모든 mciSendStringW 호출을 전용 단일 스레드에서 실행한다.
+        return self._run_on_mci_thread(lambda: _winmm_mci_send(cmd))
 
     def _cmd(self, cmd, what=""):
         res = self._raw_send(cmd)
